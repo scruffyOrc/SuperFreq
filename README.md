@@ -22,6 +22,18 @@ SuperFreq is intended to connect existing analog audio equipment to a local mult
 
 The initial goal is simultaneous 48 kHz stereo capture and playback at 16-bit transport resolution; 24-bit transport is a future validation step.
 
+## How SuperFreq differs
+
+SuperFreq is designed as an analog audio bridge, rather than just a network speaker or a standalone line-in transmitter. A single standard ESP32-S3 board with separate ADC and DAC modules is intended to act as both a Sendspin source and a synchronized player. Music Assistant routes the captured audio back to the local speakers, to other rooms, or to both, and the same player can also receive other Music Assistant audio.
+
+| Project | Approach |
+| --- | --- |
+| [SendspinZero](https://github.com/RealDeco/SendspinZero) | Compact receiver and playback variants, plus a dedicated source configuration for analog input. | 
+| [ESP32 Line-In Stream](https://github.com/drewgourley/esp32-linein-stream) | Combines input and playback, with a custom HTTP/WAV streaming component and experimental native Sendspin source configurations. The latter also support signal-triggered playback. |
+| **SuperFreq** | A minimal, combined source/player configuration using native ESPHome components, standard ADC/DAC modules and an ESP32-S3 with 8 MB PSRAM. |
+
+The distinction is the combination of hardware, simplicity and intended use, not a claim to have invented two-way Sendspin audio. SuperFreq prioritizes a single YAML configuration, no custom streaming component or separate HTTP audio endpoint, explicit memory diagnostics, and synchronized playback through Music Assistant instead of a local analog bypass. Automatic line-in detection with persistent, Home Assistant-adjustable sensitivity is on the roadmap. The combined 48 kHz stereo audio path and long-running stability remain to be tested.
+
 ## Architecture
 
 ```mermaid
