@@ -87,6 +87,7 @@ Diagnostic entities include heap free, minimum free heap, largest free block, he
 - [ ] Verify PSRAM and listener startup on the new hardware.
 - [ ] Validate PCM1808 input and PCM5102A output independently.
 - [ ] Test simultaneous capture and synchronized playback across rooms.
+- [ ] Implement automatic line-in signal detection with an adjustable, persistent threshold in Home Assistant and debounce for brief gaps. Use native Sendspin signal reporting to let Music Assistant automatically start and stop playback on the local SuperFreq player, another player, or a configured speaker group. Validate noise-floor calibration, false triggers, startup latency and continuous ADC resource usage.
 - [ ] Evaluate 24-bit transport, audio quality, latency and long-running stability.
 - [ ] Document verified wiring, module settings and printable enclosure.
 
