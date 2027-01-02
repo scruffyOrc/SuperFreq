@@ -178,7 +178,8 @@ The 32-bit capture is reduced to 16-bit output; the small interval variation is 
 - [ ] Implement physical WS2812 momentary button and front-panel LED.
 - [ ] Finish, fabricate and verify carrier PCB and USB breakout; publish KiCad source.
 - [ ] Finalize enclosure and publish editable Fusion (.f3d) and printable files.
-- [ ] Implement automatic line-in signal detection with an adjustable, persistent threshold, debounce and a configured Music Assistant player or speaker group. Validate noise floor, false triggers, startup latency and resource use.
+- [ ] Implement automatic line-in signal detection with an adjustable, persistent threshold and debounce. Validate noise floor, false triggers, startup latency and resource use.
+- [ ] When automatic line-in detection is enabled and a valid signal is detected, automatically activate the line-in stream and begin playback on a user-configured Music Assistant player or player group (including SuperFreq itself if selected), without manually starting playback.
 - [ ] Evaluate 24-bit transport, audio quality and latency.
 - [ ] Explore a standalone local transmitter/receiver system and speaker groups without Music Assistant, with optional ESP32 touchscreen controls.
 
