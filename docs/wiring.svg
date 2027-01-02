@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="910" viewBox="0 0 1440 910" role="img" aria-labelledby="title desc">
+<title id="title">SuperFreq breadboard module wiring schematic</title>
+<desc id="desc">ESP32-S3 GPIO4,5,6 clock WM8782S and GPIO7 receives ADC data. GPIO15,16,17 drive PCM5102A. Both modules receive 5 volts and ground, DAC SCK is grounded.</desc>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker>
+  <style>
+  text{font-family:DejaVu Sans,Arial,sans-serif;fill:#17263b}
+  .title{font-size:40px;font-weight:700}.sub{font-size:21px;fill:#475569}
+  .h{font-size:24px;font-weight:700}.small{font-size:17px;fill:#475569}
+  .pin{font-size:21px;font-weight:600}.signal{font-size:16px;fill:#334155}
+  .wire{fill:none;stroke:#334155;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;marker-end:url(#arr)}
+  .box{fill:#f8fafc;stroke:#94a3b8;stroke-width:2}
+  .power{stroke:#c13535;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .ground{stroke:#334155;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  </style>
+</defs>
+<rect width="1440" height="910" rx="14" fill="#fff"/>
+<rect x="0" y="0" width="1440" height="9" fill="#166c81"/>
+<text x="48" y="62" class="title">SuperFreq</text>
+<text x="48" y="94" class="sub">Sendspin audio bridge · tested breadboard connections</text>
+<rect x="550" y="120" width="340" height="62" rx="9" fill="#fff3e8" stroke="#c13535" stroke-width="2"/>
+<text x="720" y="146" text-anchor="middle" class="pin">Regulated 5 V USB supply</text>
+<text x="720" y="169" text-anchor="middle" class="small">via ESP32 onboard USB port</text>
+<path d="M720 182 V220" class="power"/>
+<rect x="45" y="250" width="320" height="400" rx="13" class="box"/>
+<rect x="525" y="220" width="390" height="430" rx="13" class="box"/>
+<rect x="1075" y="250" width="320" height="400" rx="13" class="box"/>
+<rect x="45" y="250" width="320" height="85" rx="12" fill="#dceef5"/>
+<rect x="525" y="220" width="390" height="115" rx="12" fill="#e0ecef"/>
+<rect x="1075" y="250" width="320" height="85" rx="12" fill="#ede6f5"/>
+<text x="65" y="283" class="h">WM8782S ADC</text>
+<text x="65" y="311" class="small">Slave · 24-bit I²S · 48 kHz</text>
+<text x="720" y="258" class="h" text-anchor="middle">ESP32-S3 N16R8</text>
+<text x="720" y="286" class="small" text-anchor="middle">16 MB flash / 8 MB PSRAM</text>
+<text x="720" y="312" class="small" text-anchor="middle">I²S clock master · 3.3 V logic</text>
+<text x="1095" y="283" class="h">PCM5102A DAC</text>
+<text x="1095" y="311" class="small">3-wire I²S · 48 kHz</text>
+<text x="347" y="372" class="pin" text-anchor="end">MCLK</text>
+<text x="543" y="372" class="pin" text-anchor="start">GPIO4</text>
+<circle cx="365" cy="365" r="5" fill="#334155"/>
+<circle cx="525" cy="365" r="5" fill="#334155"/>
+<path d="M525 365 H365" class="wire"/>
+<text x="445" y="355" class="signal" text-anchor="middle">12.288 MHz</text>
+<text x="347" y="425" class="pin" text-anchor="end">BICK</text>
+<text x="543" y="425" class="pin" text-anchor="start">GPIO5</text>
+<circle cx="365" cy="418" r="5" fill="#334155"/>
+<circle cx="525" cy="418" r="5" fill="#334155"/>
+<path d="M525 418 H365" class="wire"/>
+<text x="445" y="408" class="signal" text-anchor="middle">Bit clock</text>
+<text x="347" y="478" class="pin" text-anchor="end">LRCK</text>
+<text x="543" y="478" class="pin" text-anchor="start">GPIO6</text>
+<circle cx="365" cy="471" r="5" fill="#334155"/>
+<circle cx="525" cy="471" r="5" fill="#334155"/>
+<path d="M525 471 H365" class="wire"/>
+<text x="445" y="461" class="signal" text-anchor="middle">48 kHz</text>
+<text x="347" y="531" class="pin" text-anchor="end">DATA</text>
+<text x="543" y="531" class="pin" text-anchor="start">GPIO7</text>
+<circle cx="365" cy="524" r="5" fill="#334155"/>
+<circle cx="525" cy="524" r="5" fill="#334155"/>
+<path d="M365 524 H525" class="wire"/>
+<text x="445" y="514" class="signal" text-anchor="middle">PCM data</text>
+<text x="897" y="372" class="pin" text-anchor="end">GPIO15</text>
+<text x="1093" y="372" class="pin" text-anchor="start">BCK</text>
+<circle cx="915" cy="365" r="5" fill="#334155"/>
+<circle cx="1075" cy="365" r="5" fill="#334155"/>
+<path d="M915 365 H1075" class="wire"/>
+<text x="995" y="355" class="signal" text-anchor="middle">Bit clock</text>
+<text x="897" y="425" class="pin" text-anchor="end">GPIO16</text>
+<text x="1093" y="425" class="pin" text-anchor="start">LCK</text>
+<circle cx="915" cy="418" r="5" fill="#334155"/>
+<circle cx="1075" cy="418" r="5" fill="#334155"/>
+<path d="M915 418 H1075" class="wire"/>
+<text x="995" y="408" class="signal" text-anchor="middle">48 kHz</text>
+<text x="897" y="478" class="pin" text-anchor="end">GPIO17</text>
+<text x="1093" y="478" class="pin" text-anchor="start">DIN</text>
+<circle cx="915" cy="471" r="5" fill="#334155"/>
+<circle cx="1075" cy="471" r="5" fill="#334155"/>
+<path d="M915 471 H1075" class="wire"/>
+<text x="995" y="461" class="signal" text-anchor="middle">PCM data</text>
+<text x="1093" y="531" class="pin" text-anchor="start">SCK</text>
+<circle cx="1075" cy="524" r="5" fill="#334155"/>
+<path d="M1075 524 H1035 V697" class="ground"/>
+<text x="1020" y="551" class="signal" text-anchor="end">GND</text>
+<text x="720" y="552" class="small" text-anchor="middle">Onboard RGB · GPIO48</text>
+<text x="720" y="578" class="small" text-anchor="middle">Bridge RGB pads on this dev board</text>
+<text x="125" y="626" class="pin" text-anchor="middle">VCC</text>
+<text x="285" y="626" class="pin" text-anchor="middle">GND / DGND</text>
+<circle cx="125" cy="650" r="5" fill="#c13535"/>
+<circle cx="285" cy="650" r="5" fill="#334155"/>
+<path d="M125 650 V672" class="power"/><path d="M285 650 V697" class="ground"/>
+<text x="630" y="626" class="pin" text-anchor="middle">5 V header</text>
+<text x="810" y="626" class="pin" text-anchor="middle">GND</text>
+<circle cx="630" cy="650" r="5" fill="#c13535"/>
+<circle cx="810" cy="650" r="5" fill="#334155"/>
+<path d="M630 650 V672" class="power"/><path d="M810 650 V697" class="ground"/>
+<text x="1150" y="626" class="pin" text-anchor="middle">VIN</text>
+<text x="1320" y="626" class="pin" text-anchor="middle">GND</text>
+<circle cx="1150" cy="650" r="5" fill="#c13535"/>
+<circle cx="1320" cy="650" r="5" fill="#334155"/>
+<path d="M1150 650 V672" class="power"/><path d="M1320 650 V697" class="ground"/>
+<path d="M125 672 H1150" class="power"/><path d="M285 697 H1320" class="ground"/>
+<circle cx="125" cy="672" r="5" fill="#c13535"/>
+<circle cx="630" cy="672" r="5" fill="#c13535"/>
+<circle cx="1150" cy="672" r="5" fill="#c13535"/>
+<circle cx="285" cy="697" r="5" fill="#334155"/>
+<circle cx="810" cy="697" r="5" fill="#334155"/>
+<circle cx="1035" cy="697" r="5" fill="#334155"/>
+<circle cx="1320" cy="697" r="5" fill="#334155"/>
+<text x="46" y="678" class="pin" text-anchor="start">5 V</text>
+<text x="46" y="703" class="pin" text-anchor="start">GND</text>
+<text x="65" y="565" class="small" text-anchor="start">RCA / 3.5 mm line-in</text>
+<text x="65" y="591" class="small" text-anchor="start">From preamplified source</text>
+<text x="1095" y="565" class="small" text-anchor="start">3.5 mm line-out</text>
+<text x="1095" y="591" class="small" text-anchor="start">To powered speakers / amp</text>
+<rect x="45" y="735" width="1350" height="143" rx="12" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="65" y="766" class="h" text-anchor="start">Before applying power</text>
+<text x="65" y="795" class="small" text-anchor="start">ADC: select Slave / 24-bit / 48K. Isolate the onboard 24.576 MHz oscillator from MCLK.</text>
+<text x="65" y="821" class="small" text-anchor="start">DAC: SCK → GND, FMT low, XSMT high, DEMP low. Verify actual module straps.</text>
+<text x="65" y="847" class="small" text-anchor="start">ESP32: verify IN/OUT bridge supplies 5 V from USB; use one power source. Common grounds.</text>
+<text x="1395" y="900" class="small" text-anchor="end">Module-level schematic · not carrier PCB or header geometry</text>
+</svg>
