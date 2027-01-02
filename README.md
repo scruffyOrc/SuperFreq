@@ -2,113 +2,187 @@
 
 **Broadcasting on a different frequency.**
 
-An audiodivergent DIY network audio bridge for ESPHome, Sendspin and Music Assistant.
+An audiodivergent DIY Sendspin audio bridge for ESPHome and Music Assistant. Conceived and software-prototyped in two hours of AuDHD-powered hyperfocus, because listening to a record in another room apparently required designing an open-source network audio bridge.
 
-Conceived and software-prototyped in two hours of AuDHD-powered hyperfocus, because listening to a record in another room apparently required designing an open-source network audio bridge.
+*Plug the thing into the thing, so you never have to unplug the thing from the thing to plug the thing into the other thing.* 🤣
 
 ## Project status
 
-**Early prototype — firmware compiled, hardware testing pending.** The original ESP32-WROOM-32 prototype successfully registered both a Sendspin player and a line input at a reduced capture sample rate, but ran out of internal memory during audio operation. The revised ESP32-S3 configuration compiles successfully under ESPHome 2026.12.2. The new board, ADC and DAC have been ordered; end-to-end audio has not yet been verified.
+**Working breadboard prototype — January 1, 2027.** The ESP32-S3-N16R8, WM8782S stereo ADC and PCM5102A stereo DAC have been tested together with ESPHome 2026.12.3 and ESP-IDF. The [firmware](superfreq.yaml) is the actual configuration used for the bench test, not a proposed configuration.
+
+- Stereo analog line-in capture and PCM network transmission at 48 kHz, 16-bit stereo (32-bit ADC capture slots).
+- Network reception through the PCM5102A and synchronized multi-room playback.
+- Simultaneous input streaming and local network playback, including independent audio streams.
+- Local digital passthrough with a Home Assistant switch: ADC → ESP32 → DAC without sending captured audio to Music Assistant.
+- Now-playing metadata and onboard RGB status indication.
+- Initial local passthrough test: nearly two minutes of logged playback with all converted data accepted by the DAC buffer and zero reported dropped bytes. This measures buffer writes, not DAC underruns or long-term clock drift.
+
+Long-duration validation, the physical illuminated button, carrier PCB and enclosure remain in development.
 
 ## What is SuperFreq?
 
-SuperFreq is intended to connect existing analog audio equipment to a local multiroom audio system, without replacing working speakers or running audio cables between rooms.
+Connect an existing line-level source (turntable with phono preamp, CD player, tape deck, or other audio device) and powered speakers or an amplifier once. Then select how the audio is routed without moving cables.
 
-- Stereo analog line-in from a turntable with a phono preamp, CD player, cassette deck or other line-level source.
-- Sendspin source role for sending audio to Music Assistant.
-- Sendspin player role for synchronized playback through existing powered speakers or an amplifier.
-- Both roles on one ESP32-S3 using separate I²S buses.
-- Native ESPHome components, ESP-IDF, and no custom firmware components or external audio-streaming services.
+- **Local passthrough:** listen to the analog input on the attached speakers without Music Assistant.
+- **Network transmitter:** send the analog input to Music Assistant for playback in another room or across a group of speakers.
+- **Network receiver:** play Music Assistant audio through the attached speakers.
+- **Combined network operation:** transmit and receive concurrently, either returning the same synchronized stream or receiving unrelated audio.
 
-The initial goal is simultaneous 48 kHz stereo capture and playback at 16-bit transport resolution; 24-bit transport is a future validation step.
+SuperFreq uses native ESPHome components and YAML automations; no custom external streaming component or cloud service is required.
 
 ## How SuperFreq differs
 
-SuperFreq is designed as an analog audio bridge, rather than just a network speaker or a standalone line-in transmitter. A single standard ESP32-S3 board with separate ADC and DAC modules is intended to act as both a Sendspin source and a synchronized player. Music Assistant routes the captured audio back to the local speakers, to other rooms, or to both, and the same player can also receive other Music Assistant audio.
+SuperFreq is an analog audio bridge rather than only a network speaker or a standalone input transmitter. A standard ESP32-S3 with separate ADC and DAC modules implements both Sendspin roles, plus selectable local digital passthrough.
 
-| Project | Approach |
+| Related project | Approach |
 | --- | --- |
-| [SendspinZero](https://github.com/RealDeco/SendspinZero) | Compact receiver and playback variants, plus a dedicated source configuration for analog input. | 
-| [ESP32 Line-In Stream](https://github.com/drewgourley/esp32-linein-stream) | Combines input and playback, with a custom HTTP/WAV streaming component and experimental native Sendspin source configurations. The latter also support signal-triggered playback. |
-| **SuperFreq** | A minimal, combined source/player configuration using native ESPHome components, standard ADC/DAC modules and an ESP32-S3 with 8 MB PSRAM. |
+| [SendspinZero](https://github.com/RealDeco/SendspinZero) | Compact receiver/playback variants and a dedicated analog source configuration. |
+| [ESP32 Line-In Stream](https://github.com/drewgourley/esp32-linein-stream) | Input/playback configurations including a custom HTTP/WAV streaming component and experimental native Sendspin source configurations with signal-triggered playback. |
+| SuperFreq | One native ESPHome configuration for simultaneous source/player roles, standard ADC/DAC modules, direct local PCM routing, RGB status, and memory diagnostics. |
 
-The distinction is the combination of hardware, simplicity and intended use, not a claim to have invented two-way Sendspin audio. SuperFreq prioritizes a single YAML configuration, no custom streaming component or separate HTTP audio endpoint, explicit memory diagnostics, and synchronized playback through Music Assistant instead of a local analog bypass. Automatic line-in detection with persistent, Home Assistant-adjustable sensitivity is on the roadmap. The combined 48 kHz stereo audio path and long-running stability remain to be tested.
+This is a difference in implementation and intended use, not a claim to have invented two-way Sendspin audio. Related projects evolve; see their repositories for their latest capabilities.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    A[Line-level source] --> B[PCM1808 ADC]
-    B -->|I2S input| C[ESP32-S3]
-    C -->|Sendspin source / Wi-Fi| D[Music Assistant]
-    D -->|Sendspin player / Wi-Fi| C
-    C -->|I2S output| E[PCM5102A DAC]
-    E --> F[Local speakers or amplifier]
-    D --> G[Other synchronized players]
+  IN[Analog line-in] --> ADC[WM8782S ADC]
+  ADC --> ESP[ESP32-S3]
+  ESP <-->|Sendspin over Wi-Fi| MA[Music Assistant]
+  MA --> ROOMS[Other players / groups]
+  ESP --> DAC[PCM5102A DAC]
+  DAC --> OUT[Powered speakers / amplifier]
 ```
 
-Local playback of a shared input is intended to return through Music Assistant, so it can be synchronized with the other players. A direct analog bypass is not part of the current design.
+In network mode, audio from the ADC goes through Music Assistant. When the local player is part of the same playback group, its returned stream is synchronized with other players. In local mode, firmware shuts down Sendspin and forwards captured PCM directly to the DAC buffer. Local mode is digital passthrough, not an unpowered analog bypass.
 
 ## Hardware
 
-| Component | Specification |
+These links identify the modules used on the breadboard, not guaranteed equivalents for every board sold under the same chip name.
+
+| Component | Specification / part used |
 | --- | --- |
-| MCU | ESP32-S3-N16R8 (16 MB flash, 8 MB octal PSRAM) |
-| ADC | PCM1808 stereo I²S module |
-| DAC | PCM5102A stereo I²S module |
-| Connections | Line-level stereo input and output, wiring, suitable USB power supply |
-| Enclosure | To be designed after hardware validation |
+| MCU | [ESP32-S3-N16R8 development board](https://www.amazon.com/dp/B0H7B6SN7G) — 16 MB flash, 8 MB octal PSRAM |
+| ADC | [WM8782S stereo I²S ADC module](https://www.amazon.com/dp/B0D7NBKVTQ) — RCA / 3.5 mm line-in |
+| DAC | [PCM5102A stereo I²S DAC module](https://www.amazon.com/dp/B08YNJGSN4) — onboard 3.5 mm line-out |
+| Other | Breadboard, 2.54 mm headers/jumper wires, suitable regulated 5 V USB power supply |
+| Planned | Illuminated WS2812 momentary pushbutton, carrier PCB, USB-C breakout, printable enclosure |
 
-### Proposed signal wiring
+### Wiring schematic (breadboard prototype)
 
-| Module | Signal | ESP32-S3 GPIO |
-| --- | --- | --- |
-| PCM1808 | MCLK / SCKI | 4 |
-| PCM1808 | BCLK / BCK | 5 |
-| PCM1808 | LRCLK / LRCK | 6 |
-| PCM1808 | DOUT | 7 |
-| PCM5102A | BCLK / BCK | 15 |
-| PCM5102A | LRCLK / LCK | 16 |
-| PCM5102A | DIN | 17 |
+![SuperFreq module-level wiring schematic](docs/wiring.svg)
 
-The ADC is intended to operate as an I²S slave with the MCU providing the master clock (256 × 48 kHz). The DAC is intended to operate in three-wire I²S mode without a separate MCLK. This is a preliminary signal map, **not a verified module power or jumper wiring guide**. Verify the exact module's voltage requirements, jumpers, clock mode and common ground before connecting it. A raw phono cartridge requires a suitable phono preamp, and the DAC line output needs powered speakers or an amplifier.
+The schematic shows the current three-module prototype, not the unfinished carrier PCB. Pin names refer to the silkscreen on the listed modules; use the ESP32's GPIO labels, not arbitrary header pin numbers.
 
-## Firmware
+| Signal | ESP32-S3 | Module pin | Direction |
+| --- | --- | --- | --- |
+| ADC master clock | GPIO4 | WM8782S MCLK | ESP → ADC |
+| ADC bit clock | GPIO5 | WM8782S BICK | ESP → ADC |
+| ADC word clock | GPIO6 | WM8782S LRCK | ESP → ADC |
+| ADC sample data | GPIO7 | WM8782S DATA | ADC → ESP |
+| DAC bit clock | GPIO15 | PCM5102A BCK | ESP → DAC |
+| DAC word clock | GPIO16 | PCM5102A LCK / LRCK | ESP → DAC |
+| DAC sample data | GPIO17 | PCM5102A DIN | ESP → DAC |
+| DAC system clock | GND | PCM5102A SCK | Ground for three-wire I²S |
+| Power | 5 V supply rail | ADC VCC; DAC VIN | Common regulated 5 V |
+| Ground | GND | ADC GND / DGND; DAC GND | Common ground |
 
-The current configuration is [superfreq.yaml](superfreq.yaml). It retains the original prototype device hostname, `aux-io`, and configures both audio roles together.
+#### Module setup
 
-1. In ESPHome Device Builder (tested compilation with 2026.12.2), create a new device using the supplied YAML.
-2. Supply your own Wi-Fi and API encryption secrets in your local secrets.yaml. The expected secret names are wifi_ssid, wifi_password and aux_io__encryption_key; never commit secrets.yaml.
-3. Confirm that your board has 16 MB flash and 8 MB octal PSRAM. PSRAM initialization is required by this configuration.
-4. Validate and compile; flash the S3 by USB for the first installation.
-5. Check the boot log for PSRAM initialization, Sendspin startup and the diagnostic sensors.
-6. With a compatible Music Assistant release (2.11.0b4 or newer for Sendspin 1.0.0-rc1), enable Sendspin support, discover and pair the device, and check for the player and live input. Select the live input on the desired player or group.
+Disconnect power before soldering or changing configuration straps.
 
-Device names and secret references can be changed for multiple units. Keep network access limited to trusted devices; review Sendspin pairing and unpaired access before enabling line-in on a shared network.
+**ESP32-S3 N16R8**
 
-## Why the ESP32-S3?
+- The prototype uses the ESP32's onboard USB port for power and the board's 5 V header to feed the two audio modules. On this specific dev board the **IN/OUT** solder bridge must be configured to supply 5 V at the header from USB; confirm the behavior and direction against your actual board before connecting the modules. Verify the voltage with a meter. Do not assume other clones use the same bridge.
+- Bridge the onboard **RGB** solder pads to enable the GPIO48 WS2812 on this board.
+- Use a regulated USB source with adequate current for the combined load; measure the actual load, especially before powering from a PC. Do not connect two unrelated 5 V sources to a common rail or drive 5 V into a GPIO. All I²S signals are 3.3 V logic.
 
-Our WROOM prototype advertised its Sendspin service over mDNS but refused TCP connections to port 8928 because the audio allocations failed before the listener could start. Reducing the playback buffer and then capture to 16 kHz let the server start, but did not leave sufficient heap for reliable audio operation. The S3 design restores the 1 MB playback buffer and 48 kHz capture, enables PSRAM-backed task stacks and decoder-transfer memory, and exposes separate internal-heap and PSRAM diagnostics. The new hardware is intended to address the actual allocation failures rather than mask the discovery symptom.
+**WM8782S ADC**
 
-Diagnostic entities include heap free, minimum free heap, largest free block, heap fragmentation, PSRAM free, loop time, Wi-Fi signal (dB and percent), uptime, device information and reset reason.
+- Select **slave** and **24-bit** on the two DIP switches using the module silkscreen. The ESP32 supplies MCLK, BICK and LRCK. Set the sample-rate selector to **48K** (on the pictured module the 48K selector shunt joins the rate-common and 48K positions). The onboard 24.576 MHz oscillator output must be disconnected from MCLK in slave mode; do not install the oscillator-to-MCLK shunt. Check isolation before connecting GPIO4.
+- Leave the format straps in standard Philips I²S (not left- or right-justified). The ADC is a 24-bit device; the firmware captures using 32-bit I²S slots, then converts to 16-bit PCM for transmission or local output.
+- Input is stereo **line level**. Use a suitable phono preamp for a raw turntable cartridge; choose the turntable's LINE setting if available.
+
+**PCM5102A DAC**
+
+- Set up for three-wire standard I²S: SCK connected to ground, BCK/LCK/DIN driven by the ESP32. The DAC derives its internal system clock from BCK.
+- Check the module's solder pads: FMT low (I²S), XSMT high (unmuted), DEMP low (de-emphasis off), FLT selected as desired. This board family may arrive with pads unconfigured; confirm actual H/L connections with the silkscreen and continuity checks, rather than relying on pad-number assumptions.
+- Use its built-in 3.5 mm line output to powered speakers or an amplifier. It is not a speaker power amplifier. Start with downstream volume low.
+
+See the [WM8782 documentation](https://www.cirrus.com/products/wm8782) and [PCM5102A datasheet](https://www.ti.com/lit/ds/symlink/pcm5102a.pdf) for chip-level details; module-specific straps differ.
+
+## Firmware and setup
+
+The supplied [superfreq.yaml](superfreq.yaml) keeps the tested hostname `aux-io` and friendly name `AUX I⁄O` (a Unicode fraction slash, not the reserved ASCII URL separator).
+
+1. In ESPHome Device Builder (tested with **2026.12.3**), create a device using the supplied YAML. Use the ESP32-S3 with 16 MB flash and 8 MB octal PSRAM; PSRAM initialization is required.
+2. Set your own secrets in your local `secrets.yaml`: `wifi_ssid`, `wifi_password`, `aux_io__encryption_key`. Never commit that file or actual credentials.
+3. Validate, compile and flash by USB initially. Check PSRAM and Sendspin listener startup in the logs.
+4. Add the device to Home Assistant's ESPHome integration. This exposes the Local Passthrough switch, restart button, media player, metadata and diagnostics.
+5. In a Music Assistant version that supports the Sendspin source and player roles, find the new Sendspin device and set it up with audio input enabled. Prefer secure pairing; if automatic discovery or pairing fails, manual add by IP worked on the prototype. The ESPHome listener is TCP 8928; the Music Assistant server normally uses 8927. Keep mDNS and the applicable ports reachable on your trusted LAN.
+6. In Music Assistant, select the SuperFreq **Line-in** live source on the desired player or group. For synchronized playback on multiple speakers, add them to the same active group. Starting the input independently on another target moved it off the earlier target during bench testing.
+
+> **Wi-Fi power saving:** `power_save_mode: none` is deliberately retained. On our bench, disabling Wi-Fi power saving and rebooting resolved an initial constant hiss / failure of the input stream. The exact causal mechanism wasn't established. An intermittent Wi-Fi association issue on this particular board is still being investigated separately.
+
+The tested YAML retains its bench pairing configuration; review the Sendspin unpaired-access policy and require trusted network access. Do not use an unpaired audio input for sensitive capture. For additional devices, change the hostname, friendly name and secret references as needed, and review the LED metadata matching described below.
+
+## Controls and LED status
+
+Switch **Local Passthrough ON** in Home Assistant to stop Sendspin, release the network audio paths, and start ADC-to-DAC forwarding. Switch **OFF** to stop local capture/playback and re-enable Sendspin. Network mode is the default on reboot. SuperFreq is temporarily unavailable in Music Assistant in local mode, but ESPHome remains accessible over Wi-Fi while connected.
+
+The onboard LED and eventual front-panel illuminated button use this color scheme:
+
+| Color | Meaning |
+| --- | --- |
+| Dim white | Connected and idle |
+| Amber | Connecting or local hardware starting |
+| Green | Local passthrough (ADC and DAC running) |
+| Turquoise | Receiving network audio |
+| Blue | Transmitting line-in audio |
+| Magenta | Transmitting line-in and receiving its own stream |
+| Red | Local audio mode-switching error |
+| Yellow | Transmitting line-in while receiving independent audio |
+
+Active brightness is 80%; idle white is 40%. The combined-stream distinction uses title/artist metadata together with streaming and playback states. Music Assistant reported `Line-in` with an empty artist when playing the local input directly, and the originating device name when grouped. The tested configuration recognizes the prototype's name variants; if renaming the device, adapt the artist comparisons in the YAML. Metadata can be stale, absent, or ambiguous, so this is a heuristic rather than a protocol-level source identity guarantee.
+
+Local mode does not use Music Assistant for the audio path. For prolonged offline operation, validate ESPHome's Wi-Fi/API reboot timeouts and the physical button before relying on unattended offline use.
+
+## Why ESP32-S3?
+
+The original ESP-WROOM-32 advertised mDNS on TCP 8928 but failed to start its listener when the combined audio allocations exceeded available internal memory. Reducing the playback buffer and capture to 16 kHz let the listener start. The ESP32-S3 configuration restores the 1 MB playback buffer and 48 kHz stereo capture using PSRAM-backed stacks and decode memory. The upgraded board has verified source and player operation.
+
+Diagnostics include free/minimum heap, largest free block, heap fragmentation, PSRAM free, loop time, RSSI (dB and percent), uptime, device information and reset reason. In local mode the log reports received, written and dropped PCM bytes about every five seconds. Typical stable bench values:
+
+```text
+ADC: 1923072 B | DAC: 961536 B | Dropped: 0 B
+```
+
+The 32-bit capture is reduced to 16-bit output; the small interval variation is consistent with callback boundaries. Long-duration buffer/clock and recovery testing is ongoing.
 
 ## Roadmap
 
-- [x] Identify and diagnose WROOM memory limitations.
-- [x] Compile the revised S3 firmware.
-- [ ] Verify PSRAM and listener startup on the new hardware.
-- [ ] Validate PCM1808 input and PCM5102A output independently.
-- [ ] Test simultaneous capture and synchronized playback across rooms.
-- [ ] Implement automatic line-in signal detection with an adjustable, persistent threshold in Home Assistant and debounce for brief gaps. Use native Sendspin signal reporting to let Music Assistant automatically start and stop playback on the local SuperFreq player, another player, or a configured speaker group. Validate noise-floor calibration, false triggers, startup latency and continuous ADC resource usage.
-- [ ] Evaluate 24-bit transport, audio quality, latency and long-running stability.
-- [ ] Document verified wiring, module settings and printable enclosure.
+- [x] Diagnose original WROOM memory limitations.
+- [x] Validate ESP32-S3 PSRAM and Sendspin listener startup.
+- [x] Verify WM8782S line-in and PCM5102A playback independently.
+- [x] Verify simultaneous transmission, reception and synchronized group playback.
+- [x] Implement local digital passthrough, Home Assistant mode switch and RGB indication.
+- [x] Expose now-playing metadata and document module-level wiring.
+- [ ] Test long-duration stability, mode transitions and network-loss/recovery scenarios.
+- [ ] Make metadata-based input matching configurable and investigate more robust source identity.
+- [ ] Implement physical WS2812 momentary button and front-panel LED.
+- [ ] Finish, fabricate and verify carrier PCB and USB breakout; publish KiCad source.
+- [ ] Finalize enclosure and publish editable Fusion (.f3d) and printable files.
+- [ ] Implement automatic line-in signal detection with an adjustable, persistent threshold, debounce and a configured Music Assistant player or speaker group. Validate noise floor, false triggers, startup latency and resource use.
+- [ ] Evaluate 24-bit transport, audio quality and latency.
+- [ ] Explore a standalone local transmitter/receiver system and speaker groups without Music Assistant, with optional ESP32 touchscreen controls.
 
-## Resources and related projects
+## Resources
 
 - [ESPHome Sendspin hub](https://esphome.io/components/sendspin/)
 - [ESPHome Sendspin media source](https://esphome.io/components/media_source/sendspin/)
-- [Sendspin](https://www.sendspin-audio.com/)
+- [ESPHome Sendspin text sensors](https://esphome.io/components/text_sensor/sendspin/)
+- [Sendspin](https://sendspin-audio.com/)
 - [Music Assistant](https://www.music-assistant.io/)
-- [ESP32 Line-In Stream](https://github.com/drewgourley/esp32-linein-stream) and [SendspinZero](https://github.com/RealDeco/SendspinZero): related community projects worth exploring.
+- [ESP32 Line-In Stream](https://github.com/drewgourley/esp32-linein-stream) and [SendspinZero](https://github.com/RealDeco/SendspinZero)
 
-Contributions, ideas and hardware test results are welcome. The initial firmware and wiring are a work in progress, not a finished product.
+Contributions, ideas and hardware test results are welcome. SuperFreq is a personal DIY prototype, not a finished commercial product.
