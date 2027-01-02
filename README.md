@@ -68,6 +68,12 @@ These links identify the modules used on the breadboard, not guaranteed equivale
 | Other | Breadboard, 2.54 mm headers/jumper wires, suitable regulated 5 V USB power supply |
 | Planned | Illuminated WS2812 momentary pushbutton, carrier PCB, USB-C breakout, printable enclosure |
 
+### Working breadboard prototype
+
+![SuperFreq working breadboard prototype with ESP32-S3, PCM5102A DAC and WM8782S ADC](docs/breadboard.webp)
+
+The actual three-module prototype used for the audio input, synchronized playback and local passthrough tests.
+
 ### Wiring schematic (breadboard prototype)
 
 ![SuperFreq module-level wiring schematic](docs/wiring.svg)
